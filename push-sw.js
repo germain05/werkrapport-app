@@ -14,12 +14,17 @@ self.addEventListener('push', (event) => {
   }));
 });
 
+// Tapping the message opens the app at that notice (the address carries ?notice=<id>).
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+  const url = event.notification.data.url || './';
+  event.waitUntil(clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (list) => {
     for (const c of list) {
-      if ('focus' in c) return c.focus();
+      if ('navigate' in c) {
+        await c.focus();
+        return c.navigate(url);
+      }
     }
-    return clients.openWindow(event.notification.data.url || './');
+    return clients.openWindow(url);
   }));
 });
